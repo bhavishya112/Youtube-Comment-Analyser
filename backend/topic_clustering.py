@@ -1,4 +1,5 @@
 from os import getenv
+from pathlib import Path
 from dotenv import load_dotenv
 import numpy as np
 from sklearn.feature_extraction.text import CountVectorizer
@@ -10,11 +11,14 @@ from bertopic.representation import OpenAI
 import logging
 import sys
 
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+
 logging.basicConfig(format="%(asctime)s - %(filename)s - %(message)s",
                     datefmt="%d %b %H:%M", level=logging.DEBUG, stream=sys.stdout)
 
 
-load_dotenv(".env")
+load_dotenv(PROJECT_DIR / ".env")
 EMB_MODEL = "nvidia/nemotron-3-embed-1b"
 
 def get_embedding_client():
@@ -50,7 +54,7 @@ try:
     # EMB_MODEL = SentenceTransformer("AkshitaS/bhasha-embed-v0")
     # EMB_MODEL = SentenceTransformer("baai/bge-m3")
 
-    with open("stopwords.txt", "r", encoding="utf-8") as f:
+    with open(PROJECT_DIR / "stopwords.txt", "r", encoding="utf-8") as f:
         x = f.readlines()
         x = [word.strip() for word in x]
 

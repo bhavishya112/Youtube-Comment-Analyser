@@ -1,9 +1,14 @@
 import pickle
+from pathlib import Path
 from backend.scrape_data import get_comments, download_comment_threads, get_video_metadata, download_video_metadata, extract_video_id
 from backend.process_data import build_dashboard_data
-import os
 import uuid
 from threading import Thread
+
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+DATA_DIR = PROJECT_DIR / "data"
+VARIABLES_PATH = BASE_DIR / "variables_state.pkl"
 
 STATUS = {}  # structure= {job_id : {"status" : "--","stage":"---"}}
 VARIABLES = {}  # structure= {job_id : variables}
@@ -38,11 +43,11 @@ def gather_data(job_id: str, status: dict, youtube_url: str):
         from backend.topic_clustering import cluster_comments
 
         video_id = extract_video_id(youtube_url)
-        if (not os.path.exists(f"data/comments/comments_{video_id}.json")):
+        if not (DATA_DIR / "comments" / f"comments_{video_id}.json").exists():
             status['stage'] = 'downloading comments'
             download_comment_threads(youtube_url, max_comments=200)
 
-        if (not os.path.exists(f"data/videos/video_{video_id}.json")):
+        if not (DATA_DIR / "videos" / f"video_{video_id}.json").exists():
             status['stage'] = 'downloading video metadata'
             download_video_metadata(youtube_url)
 
@@ -60,7 +65,7 @@ def gather_data(job_id: str, status: dict, youtube_url: str):
                                          topics=topics, topic_model=topic_model, probabilities=probs)
 
         status['stage'] = 'storing variables'
-        with open("backend/variables_state.pkl", "wb") as fb:
+        with open(VARIABLES_PATH, "wb") as fb:
             pickle.dump(variables, fb)
 
         # return variables
@@ -73,7 +78,7 @@ def gather_data(job_id: str, status: dict, youtube_url: str):
         status['state'] = 'failed'
 
 # def gather_data(job_id: str, youtube_url: str): #dummy gather_data
-#     with open("backend/variables_state.pkl", "rb") as fb:
+#     with open(VARIABLES_PATH, "rb") as fb:
 #         variables = pickle.load(fb)
 
 #     STATUS[job_id]["stage"] = "orchestrating"

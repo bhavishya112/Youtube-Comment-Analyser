@@ -5,9 +5,10 @@ import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
-project_root = str(Path(__file__).resolve().parents[1])
-if project_root not in sys.path:
-    sys.path.insert(0, project_root)
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
 
 from backend.orchestrate import (
     get_analysis_result,
@@ -15,7 +16,7 @@ from backend.orchestrate import (
     start_analysis,
 )
 
-load_dotenv(".env")
+load_dotenv(PROJECT_DIR / ".env")
 
 st.set_page_config(
     page_title="V.I.S.I.O.N",

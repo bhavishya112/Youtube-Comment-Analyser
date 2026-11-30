@@ -8,7 +8,11 @@ from googleapiclient.discovery import build
 import json
 from pandas import json_normalize
 
-load_dotenv(".env")
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+DATA_DIR = PROJECT_DIR / "data"
+
+load_dotenv(PROJECT_DIR / ".env")
 
 API_KEY = os.environ.get("YOUTUBE_API_KEY")
 
@@ -63,7 +67,9 @@ def download_video_metadata(video_url):
     snippet = item["snippet"]
     statistics = item.get("statistics", {})
 
-    with open(f"data/videos/video_{video_id}.json", "w", encoding="utf-8") as fp:
+    video_path = DATA_DIR / "videos" / f"video_{video_id}.json"
+    video_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(video_path, "w", encoding="utf-8") as fp:
         json.dump(obj={
             "video_id": video_id,
             "title": snippet.get("title"),
@@ -86,8 +92,8 @@ def download_video_metadata(video_url):
 def get_video_metadata(video_url: str):
     """Reads the youtube video metadata stored at data/videos as json and returns DataFrame of it"""
     video_id = extract_video_id(video_url)
-    path = f"./data/videos/video_{video_id}.json"
-    if not os.path.exists(path):
+    path = DATA_DIR / "videos" / f"video_{video_id}.json"
+    if not path.exists():
         raise FileNotFoundError(
             f"No comment data found for video id {video_id}")
 
@@ -158,13 +164,10 @@ def download_comment_threads(video_url: str, max_comments: int = 10):
 
             request = youtube_client.commentThreads().list_next(request, response)
 
-        Path("data/comments").mkdir(parents=True, exist_ok=True)
+        comments_path = DATA_DIR / "comments" / f"comments_{video_id}.json"
+        comments_path.parent.mkdir(parents=True, exist_ok=True)
 
-        with open(
-            f"data/comments/comments_{video_id}.json",
-            "w",
-            encoding="utf-8",
-        ) as f:
+        with open(comments_path, "w", encoding="utf-8") as f:
             json.dump(comments, f, ensure_ascii=False, indent=4)
 
         return comments
@@ -177,8 +180,8 @@ def download_comment_threads(video_url: str, max_comments: int = 10):
 def get_comments(video_url: str):
     """Read all the comments stored it in data/comments and return DataFrame of it"""
     video_id = extract_video_id(video_url)
-    path = f"./data/comments/comments_{video_id}.json"
-    if not os.path.exists(path):
+    path = DATA_DIR / "comments" / f"comments_{video_id}.json"
+    if not path.exists():
         raise FileNotFoundError(
             f"No comment data found for video id {video_id}")
 

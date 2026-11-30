@@ -19,10 +19,6 @@ def setup_logger(name: str, level=logging.INFO):
 
     # Prevent duplicate handlers if called multiple times
     if not logger.handlers:
-        log_directory = os.path.dirname(log_file)
-        if log_directory:
-            os.makedirs(log_directory, exist_ok=True)
-
         # Formatter
         formatter = logging.Formatter(
             "%(asctime)s - %(filename)s - %(name)s - %(levelname)s - %(message)s",

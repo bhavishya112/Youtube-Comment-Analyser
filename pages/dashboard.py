@@ -2,6 +2,7 @@ import streamlit as st
 import plotly.graph_objects as go
 import pickle
 import pandas as pd
+from pathlib import Path
 from wordcloud import WordCloud
 import matplotlib.pyplot as plt
 from logger import setup_logger
@@ -9,10 +10,13 @@ from logger import setup_logger
 
 logger = setup_logger(__name__)
 
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+
 
 try:
 
-    with open("backend/variables_state.pkl", "rb") as fb:
+    with open(PROJECT_DIR / "backend" / "variables_state.pkl", "rb") as fb:
         st.session_state['variables'] = pickle.load(fb)
 
     st.set_page_config(
