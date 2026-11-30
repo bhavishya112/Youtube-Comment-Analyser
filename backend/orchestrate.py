@@ -1,5 +1,4 @@
 import pickle
-from backend.topic_clustering import cluster_comments
 from backend.scrape_data import get_comments, download_comment_threads, get_video_metadata, download_video_metadata, extract_video_id
 from backend.process_data import build_dashboard_data
 import os
@@ -63,6 +62,7 @@ def gather_data(job_id: str, status: dict, youtube_url: str):
             status (dict): the internal status variable for updating frontend about inner processes (see STATUS)
             youtube_url (str): youtube's video_url to start gathering the comments
         """
+        from backend.topic_clustering import cluster_comments
 
         video_id = extract_video_id(youtube_url)
         if (not os.path.exists(f"data/comments/comments_{video_id}.json")):
