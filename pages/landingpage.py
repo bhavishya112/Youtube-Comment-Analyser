@@ -194,6 +194,8 @@ elif is_youtube:
                     state="error",
                     expanded=True,
                 )
+                if error_message := status_data.get("error"):
+                    st.error(error_message)
                 break
 
             analysis_status.update(

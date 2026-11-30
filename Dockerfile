@@ -21,7 +21,8 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 
 COPY backend/ ./backend/
 COPY pages/ ./pages/
+COPY streamlit_app.py ./
 COPY logger.py stopwords.txt ./
 
 EXPOSE 7860
-CMD ["bash", "-lc", "exec streamlit run pages/landingpage.py --server.port=\"${PORT:-7860}\" --server.address=0.0.0.0"]
+CMD ["bash", "-lc", "exec streamlit run streamlit_app.py --server.port=\"${PORT:-7860}\" --server.address=0.0.0.0"]

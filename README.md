@@ -86,8 +86,9 @@ Topic Generation and Categorization : NVIDIA NIM (nvidia/nemotron-3.5-bolt-e4b)<
 2. Set `NIM_API_KEY` and, optionally, `NIM_BASE_URL` in the root `.env` file.
 
 ## Usage
-1. Start the Streamlit app using `streamlit run pages/landingpage.py --server.runOnSave false`.
+1. Start the Streamlit app using `streamlit run streamlit_app.py --server.runOnSave false`.
 2. Enter a YouTube URL; Streamlit runs the analysis functions from `backend/` directly.
+3. For Streamlit Community Cloud, set the app's main file to `streamlit_app.py`.
 
 ## Logs
 If any Error happens, you'll hear a 1 sec Beep Sound, just open both terminals to see what's wrong in case something goes wrong.

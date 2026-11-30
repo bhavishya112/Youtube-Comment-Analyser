@@ -73,6 +73,12 @@ try:
                 topic_model (BERTopic) : the fitted model\\
                 topics (list(int)) : list of topics ids\\
                 probabilities (ndarray): confidence scores for each topic"""
+        document_count = len(docs)
+        if document_count < 10:
+            raise ValueError(
+                f"Topic clustering requires at least 10 comments; received {document_count}."
+            )
+
         groq_api_key = getenv("GROQ_API_KEY")
         if not groq_api_key:
             raise RuntimeError("GROQ_API_KEY is not configured")
@@ -84,11 +90,18 @@ try:
             client=topic_label_client, model="qwen/qwen3.8-27b", chat=True)
         # client=client, model="gemma3n:e2b", chat=True)
         hdbscan_model = HDBSCAN(
-            min_cluster_size=10, metric="euclidean", prediction_data=True
+            min_cluster_size=10,
+            min_samples=min(10, document_count - 1),
+            metric="euclidean",
+            prediction_data=True,
         )  # change this
 
         umap_model = UMAP(
-            n_neighbors=50, n_components=5, metric="euclidean", min_dist=0.0, random_state=42
+            n_neighbors=min(50, document_count - 1),
+            n_components=min(5, document_count - 2),
+            metric="euclidean",
+            min_dist=0.0,
+            random_state=42,
         )
         vectorizer = CountVectorizer(
             stop_words=STOPWORDS, ngram_range=(1, 2), min_df=2)
