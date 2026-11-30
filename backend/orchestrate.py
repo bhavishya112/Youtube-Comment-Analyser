@@ -95,8 +95,8 @@ def gather_data(job_id: str, status: dict, youtube_url: str):
 
         status['state'] = 'complete'
     except Exception as E:
-        import winsound
-        winsound.Beep(1000, 1000)
+        import logging
+        logging.exception("Analysis job %s failed", job_id)
         status['state'] = 'failed'
 
 # def gather_data(job_id: str, youtube_url: str): #dummy gather_data

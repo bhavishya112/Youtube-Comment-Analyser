@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import json
 from IPython import embed
+from os import getenv
 
 
 def build_dashboard_data(
@@ -265,7 +266,9 @@ def _get_summary(value: dict):
     Returns a dictonary {"summary": "---", "category": "----","creator_takeaway": "----" }"""
     import openai
     client = openai.OpenAI(
-        base_url="http://127.0.0.1:11434/v1", api_key="api_key")
+        base_url=getenv("NIM_BASE_URL", "https://integrate.api.nvidia.com/v1"),
+        api_key=getenv("NIM_API_KEY"),
+    )
 
     system_prompt = {"role": "system", "content": """Analyse the given youtube comment data from a youtube creator's point of view and return result in json STRICTLY like below[NOTE : ONLY ONE category is possible
 ]:
@@ -279,7 +282,9 @@ def _get_summary(value: dict):
         [f"{k} : {v}" for k, v in value.items()])}
 
     response = client.chat.completions.create(
-        model="ibm/granite4.1:3b", messages=[system_prompt, user_prompt])
+        model="nvidia/nemotron-3.5-bolt-e4b",
+        messages=[system_prompt, user_prompt],
+    )
         # model="gemma3n:e2b", messages=[system_prompt, user_prompt])
     ans = response.choices[0].message.content
     print("response : ", ans)

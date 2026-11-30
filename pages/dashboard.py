@@ -670,7 +670,5 @@ try:
             "No topics found in `variables['topics']` yet — this section will populate once gather_data() returns topic data.")
 
 except Exception as E:
-    import winsound
     import sys
     logger.exception(E.with_traceback(sys.exc_info()[2]))
-    winsound.Beep(1000, 1000)

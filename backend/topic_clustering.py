@@ -5,7 +5,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
 from umap import UMAP
 from hdbscan import HDBSCAN
-from sentence_transformers import SentenceTransformer
+# from sentence_transformers import SentenceTransformer
 import openai
 from bertopic.representation import OpenAI
 from bertopic.representation import KeyBERTInspired
