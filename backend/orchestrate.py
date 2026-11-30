@@ -1,14 +1,9 @@
-import time
 import pickle
-from backend.topic_clustering import get_embeddings, cluster_comments
+from backend.topic_clustering import cluster_comments
 from backend.scrape_data import get_comments, download_comment_threads, get_video_metadata, download_video_metadata, extract_video_id
 from backend.process_data import build_dashboard_data
 import os
-from IPython import embed
 from fastapi import FastAPI
-from urllib.parse import urlparse
-import multiprocessing
-import os
 import uuid
 from pydantic import BaseModel
 from threading import Thread

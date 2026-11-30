@@ -1,18 +1,13 @@
 from os import getenv
 from dotenv import load_dotenv
 import numpy as np
-import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
 from umap import UMAP
 from hdbscan import HDBSCAN
 # from sentence_transformers import SentenceTransformer
 import openai
 from bertopic.representation import OpenAI
-from bertopic.representation import KeyBERTInspired
-from logger import setup_logger
-from bertopic._utils import MyLogger
 import logging
-import os
 import sys
 
 logging.basicConfig(format="%(asctime)s - %(filename)s - %(message)s",
