@@ -143,7 +143,7 @@ video_url = st.text_input(
 )
 
 # BACKEND_URL = "http://127.0.0.1:8001"
-BACKEND_URL = getenv("BACKEND_URL")
+BACKEND_URL = getenv("BACKEND_URL", "http://127.0.0.1:8001")
 
 is_youtube = bool(
     re.match(r'^(https?://)?(www\.)?(youtube\.com|youtu\.be)/.+$', video_url))

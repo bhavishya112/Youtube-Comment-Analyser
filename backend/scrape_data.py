@@ -11,7 +11,13 @@ from pandas import json_normalize
 load_dotenv(".env")
 
 API_KEY = os.environ.get("YOUTUBE_API_KEY")
-YOUTUBE = build("youtube", "v3", developerKey=API_KEY)
+
+
+def get_youtube_client():
+    api_key = os.environ.get("YOUTUBE_API_KEY")
+    if not api_key:
+        raise RuntimeError("YOUTUBE_API_KEY is not configured")
+    return build("youtube", "v3", developerKey=api_key)
 
 
 def extract_video_id(url: str) -> str:
@@ -42,7 +48,7 @@ def extract_video_id(url: str) -> str:
 def download_video_metadata(video_url):
     """Downloads Video Information from the youtube api and stores it in data/videos as Json"""
     video_id = extract_video_id(video_url)
-    request = YOUTUBE.videos().list(
+    request = get_youtube_client().videos().list(
         part="snippet,statistics",
         id=video_id
     )
@@ -114,7 +120,8 @@ def download_comment_threads(video_url: str, max_comments: int = 10):
     comments = []
     page_size = min(max_comments, 100)
 
-    request = YOUTUBE.commentThreads().list(
+    youtube_client = get_youtube_client()
+    request = youtube_client.commentThreads().list(
         part="snippet",
         videoId=video_id,
         maxResults=page_size,
@@ -149,7 +156,7 @@ def download_comment_threads(video_url: str, max_comments: int = 10):
                 comments = comments[:max_comments]
                 break
 
-            request = YOUTUBE.commentThreads().list_next(request, response)
+            request = youtube_client.commentThreads().list_next(request, response)
 
         Path("data/comments").mkdir(parents=True, exist_ok=True)
 

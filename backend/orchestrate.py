@@ -25,6 +25,11 @@ STATUS = {}  # structure= {job_id : {"status" : "--","stage":"---"}}
 VARIABLES = {}  # structure= {job_id : variables}
 
 
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
 @app.post("/analyse")
 def start_analysis(video: Video):
     """Main Server Endpoint

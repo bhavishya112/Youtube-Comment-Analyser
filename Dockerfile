@@ -3,10 +3,12 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     HF_HOME=/data/.cache/huggingface \
+    BACKEND_PORT=8001 \
     BACKEND_URL=http://127.0.0.1:8001 \
     STREAMLIT_SERVER_HEADLESS=true \
     STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
-    STREAMLIT_SERVER_PORT=7860
+    STREAMLIT_SERVER_PORT=10000 \
+    PORT=10000
 
 WORKDIR /app
 
@@ -23,5 +25,5 @@ COPY backend/ ./backend/
 COPY pages/ ./pages/
 COPY logger.py stopwords.txt ./
 
-EXPOSE 7860
-CMD ["bash", "-lc", "uvicorn backend.orchestrate:app --host 127.0.0.1 --port 8001 & exec streamlit run pages/landingpage.py --server.port=7860 --server.address=0.0.0.0"]
+EXPOSE 10000
+CMD ["bash", "-lc", "uvicorn backend.orchestrate:app --host 127.0.0.1 --port \"${BACKEND_PORT}\" & exec streamlit run pages/landingpage.py --server.port=\"${PORT:-10000}\" --server.address=0.0.0.0"]

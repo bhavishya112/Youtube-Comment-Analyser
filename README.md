@@ -42,6 +42,20 @@ The app's internal `BACKEND_URL` is configured by the Docker image. Hugging Face
 Spaces provide temporary disk by default; enable persistent storage if cached
 comments and downloaded model files should survive restarts.
 
+### Deploy on Render
+
+The root Dockerfile also supports Render Web Services. Create a **New → Web
+Service**, connect this repository and branch, choose **Docker**, and keep the
+Dockerfile path as `./Dockerfile`. Add `YOUTUBE_API_KEY`, `NIM_API_KEY`, and
+`GROQ_API_KEY` as environment variables in the Render service settings. Render
+sets `PORT` for the public Streamlit server; the Dockerfile defaults to 10000
+for local Docker runs. You can set the health check path to `/health`.
+
+Render's filesystem is ephemeral unless a paid persistent disk is attached.
+The app can re-download video data, but cached files and `backend/variables_state.pkl`
+will not survive restarts. The pickle file is also shared between sessions, so
+multiple concurrent users may overwrite one another's dashboard state.
+
 ### Deploy manually
 
 1. Push this repository to GitHub, including the Dockerfile and `space-requirements.txt`.
