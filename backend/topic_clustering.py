@@ -13,9 +13,10 @@ from logger import setup_logger
 from bertopic._utils import MyLogger
 import logging
 import os
+import sys
 
 logging.basicConfig(format="%(asctime)s - %(filename)s - %(message)s",
-                    datefmt="%d %b %H:%M", level=logging.DEBUG, filename=f"logs/{__name__}.log")
+                    datefmt="%d %b %H:%M", level=logging.DEBUG, stream=sys.stdout)
 
 
 load_dotenv(".env")

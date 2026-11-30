@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from logger import setup_logger
 
 
-logger = setup_logger(__name__, "logs/dashboard.log")
+logger = setup_logger(__name__)
 
 
 try:

@@ -1,14 +1,13 @@
 import logging
-import os
+import sys
 
 
-def setup_logger(name: str, log_file: str = "app.log", level=logging.INFO):
+def setup_logger(name: str, level=logging.INFO):
     """
-    Set up a logger with console and file handlers.
+    Set up a logger with a stdout handler.
 
     Args:
         name (str): Name of the logger (usually __name__).
-        log_file (str): Path to the log file.
         level: Logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL).
 
     Returns:
@@ -31,15 +30,9 @@ def setup_logger(name: str, log_file: str = "app.log", level=logging.INFO):
         )
 
         # Console handler
-        ch = logging.StreamHandler()
+        ch = logging.StreamHandler(sys.stdout)
         ch.setLevel(level)
         ch.setFormatter(formatter)
         logger.addHandler(ch)
-
-        # File handler
-        fh = logging.FileHandler(log_file, mode="a")
-        fh.setLevel(level)
-        fh.setFormatter(formatter)
-        logger.addHandler(fh)
 
     return logger
