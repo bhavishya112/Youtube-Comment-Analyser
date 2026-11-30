@@ -2,53 +2,26 @@ import pickle
 from backend.scrape_data import get_comments, download_comment_threads, get_video_metadata, download_video_metadata, extract_video_id
 from backend.process_data import build_dashboard_data
 import os
-from fastapi import FastAPI
 import uuid
-from pydantic import BaseModel
 from threading import Thread
-
-app = FastAPI()
-
-
-class Video(BaseModel):
-    video_url: str
-
-
-class Job(BaseModel):
-    job_id: str
-
-
-STATUS = dict()
 
 STATUS = {}  # structure= {job_id : {"status" : "--","stage":"---"}}
 VARIABLES = {}  # structure= {job_id : variables}
 
 
-@app.get("/health")
-def health_check():
-    return {"status": "ok"}
-
-
-@app.post("/analyse")
-def start_analysis(video: Video):
-    """Main Server Endpoint
-    Args:
-        video (Video): A json object containing video information, it currently holds video_url
-
-    Returns: 
-        job_id (dict): Json like object for Nth job running on the server
-        """
+def start_analysis(video_url: str) -> str:
+    """Start analysis in a background thread and return its job ID."""
     job_id = str(uuid.uuid4())
-
     STATUS[job_id] = {
         "state": "running",
         "stage": "analysing..."
     }
-
-    Thread(target=gather_data, args=(
-        job_id, STATUS[job_id], video.video_url), daemon=True).start()
-
-    return {"job_id": job_id}
+    Thread(
+        target=gather_data,
+        args=(job_id, STATUS[job_id], video_url),
+        daemon=True,
+    ).start()
+    return job_id
 
 
 # status = {"stage":"---","state":"---"}
@@ -120,8 +93,7 @@ def gather_data(job_id: str, status: dict, youtube_url: str):
 #     VARIABLES[job_id] = {"variables": variables}
 
 
-@app.get("/status/{job_id}")
-def get_status(job_id: str):
+def get_analysis_status(job_id: str) -> dict:
     """Updates the client on current running internal processes
     Args:
         job_id (str): Job Id of the process in the server
@@ -130,8 +102,7 @@ def get_status(job_id: str):
     return STATUS[job_id]
 
 
-@app.post("/result/{job_id}")
-def result(job_id: str):
+def get_analysis_result(job_id: str) -> dict:
     """Returns the Final Calculated Dashboard Variables(Currently Useless as we're directly saving things in pickle file)
     Args:
         job_id (str): Job ID of the Thread running on the Agent Server

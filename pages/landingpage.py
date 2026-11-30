@@ -1,9 +1,12 @@
 import streamlit as st
 import time
-import requests
 import re
-from os import getenv
 from dotenv import load_dotenv
+from backend.orchestrate import (
+    get_analysis_result,
+    get_analysis_status,
+    start_analysis,
+)
 
 load_dotenv(".env")
 
@@ -142,100 +145,55 @@ video_url = st.text_input(
     key="video_url_input",
 )
 
-# BACKEND_URL = "http://127.0.0.1:8001"
-BACKEND_URL = getenv("BACKEND_URL", "http://127.0.0.1:8001")
-
 is_youtube = bool(
     re.match(r'^(https?://)?(www\.)?(youtube\.com|youtu\.be)/.+$', video_url))
-try:
+if not is_youtube and video_url:
+    invalid_url_message = st.empty()
+    invalid_url_message.markdown(
+        "<span class='error-note'>❌ Invalid YouTube URL</span>",
+        unsafe_allow_html=True,
+        text_alignment="center",
+    )
+    time.sleep(3)
+    invalid_url_message.empty()
+elif is_youtube:
+    with st.status("Starting analysis...", expanded=True) as analysis_status:
+        job_id = start_analysis(video_url)
+        previous_stage = None
 
-    placeholder = st.empty()
-    if not is_youtube and video_url:
-        placeholder.markdown(
-            "<span class='error-note'>❌ Invalid YouTube URL</span>",
-            unsafe_allow_html=True,
-            text_alignment="center"
-        )
-        time.sleep(3)  # Show for 3 seconds
-        placeholder.empty()
+        while True:
+            status_data = get_analysis_status(job_id)
+            current_stage = status_data["stage"]
+            current_state = status_data["state"]
 
-    elif is_youtube:
-        response = requests.post(
-            f"{BACKEND_URL}/analyse",
-            json={"video_url": video_url},
-            timeout=30,
-        )
-        response.raise_for_status()
+            if current_stage != previous_stage:
+                st.write(current_stage)
+                previous_stage = current_stage
 
-        response = response.json()
+            if current_state == "complete":
+                analysis_status.update(
+                    label="Analysis complete!",
+                    state="complete",
+                    expanded=False,
+                )
+                st.session_state["variables"] = get_analysis_result(job_id)
+                st.switch_page("pages/dashboard.py")
+                break
 
-        # st.session_state["variables"] = st.session
-        job_id = response["job_id"]
-
-        with st.status("Starting analysis...", expanded=True) as status:
-
-            previous_stage = None
-
-            while True:
-                r = requests.get(f"{BACKEND_URL}/status/{job_id}", timeout=30)
-                r.raise_for_status()
-
-                data = r.json()
-
-                stage = data["stage"]
-                state = data["state"]
-
-                if stage != previous_stage:
-                    st.write(stage)
-                    previous_stage = stage
-
-                status.update(
-                    label=stage,
-                    state="running",
+            if current_state == "failed":
+                analysis_status.update(
+                    label="Analysis failed, we'll try to fix it",
+                    state="error",
                     expanded=True,
                 )
+                break
 
-                if state == "complete":
-                    status.update(
-                        label="Analysis complete!",
-                        state="complete",
-                        expanded=False,
-                    )
-                    result = requests.post(
-                        f"{BACKEND_URL}/result/{job_id}", timeout=30)
-                    result.raise_for_status()
-                    result = result.json()
-                    # print(result, flush=True)
-                    st.session_state["variables"] = result
-                    st.switch_page("pages/dashboard.py")
-                    break
-
-                elif state == "failed":
-                    status.update(
-                        label="Analysis failed, we'll try to fix it",
-                        state="error",
-                        expanded=True,
-                    )
-                    break
-
-                time.sleep(5)
-
-except requests.exceptions.HTTPError as E:
-    placeholder = st.empty()
-    placeholder.markdown(
-        f"<span class='error-note'>{str(E)}</span>",
-        unsafe_allow_html=True,
-        text_alignment="center"
-    )
-    time.sleep(3)  # Show for 3 seconds
-    placeholder.empty()
-except requests.exceptions.ConnectionError:
-    st.error(
-        "The analysis backend is unavailable. Check the Render service logs "
-        "for a backend startup error, then restart or redeploy the service."
-    )
-except requests.exceptions.Timeout:
-    st.error("The analysis backend took too long to respond. Please try again.")
+            analysis_status.update(
+                label=current_stage,
+                state="running",
+                expanded=True,
+            )
+            time.sleep(5)
 
 
 st.markdown(

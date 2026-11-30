@@ -22,8 +22,8 @@ Later It got converted to a system for youtube creators.<br>
 
 ## Hugging Face hosting
 
-The Space runs this repository's existing Streamlit frontend and FastAPI backend
-in one Docker container. The `.github/workflows/sync-space.yml` workflow syncs
+The Space runs the Streamlit app and imports analysis functions from `backend/`
+directly in one process. The `.github/workflows/sync-space.yml` workflow syncs
 the repository to Hugging Face whenever `main` is updated. Configure these
 GitHub repository settings once:
 
@@ -38,9 +38,8 @@ Add these values as Hugging Face Space secrets:
 
 `NIM_BASE_URL` is optional and defaults to NVIDIA's OpenAI-compatible API URL.
 Set it as a Space variable only when using a different NIM-compatible endpoint.
-The app's internal `BACKEND_URL` is configured by the Docker image. Hugging Face
-Spaces provide temporary disk by default; enable persistent storage if cached
-comments and downloaded model files should survive restarts.
+Hugging Face Spaces provide temporary disk by default; enable persistent storage
+if cached comments and downloaded model files should survive restarts.
 
 ### Deploy on Render
 
@@ -48,9 +47,9 @@ The root Dockerfile also supports Render Web Services. Create a **New → Web
 Service**, connect this repository and branch, choose **Docker**, and keep the
 Dockerfile path as `./Dockerfile`. Add `YOUTUBE_API_KEY`, `NIM_API_KEY`, and
 `GROQ_API_KEY` as environment variables in the Render service settings. Render
-sets `PORT` for the public Streamlit server; the Dockerfile defaults to 10000
-for local Docker runs. Leave Render's default TCP health check enabled. The
-FastAPI `/health` route is internal to the container and is used by startup.
+sets `PORT` for the public Streamlit server; the Dockerfile defaults to 7860
+for Hugging Face Spaces and local Docker runs. Leave Render's default TCP health
+check enabled.
 
 Render's filesystem is ephemeral unless a paid persistent disk is attached.
 The app can re-download video data, but cached files and `backend/variables_state.pkl`
@@ -79,7 +78,7 @@ Clustering Comments : Bertopic + Local LLM (topic
 generation)<br>
 Embedding : AkshitaS/bhasha-embed-v0<br>
 Frontend  : Streamlit<br>
-Orchestration of Backend : Python, FastAPI server<br>
+Orchestration : Python functions imported directly by Streamlit<br>
 Topic Generation and Categorization : NVIDIA NIM (nvidia/nemotron-3.5-bolt-e4b)<br>
 
 ## Local Setup
@@ -87,9 +86,8 @@ Topic Generation and Categorization : NVIDIA NIM (nvidia/nemotron-3.5-bolt-e4b)<
 2. Set `NIM_API_KEY` and, optionally, `NIM_BASE_URL` in the root `.env` file.
 
 ## Usage
-1. Start the Python Server using ` uvicorn backend.orchestrate:app --host 127.0.0.1 --port 8001`
-2. Start Streamlit Server using `streamlit run landingpage.py --server.runOnSave false`
-3. You'll be redirected to the correct page.
+1. Start the Streamlit app using `streamlit run pages/landingpage.py --server.runOnSave false`.
+2. Enter a YouTube URL; Streamlit runs the analysis functions from `backend/` directly.
 
 ## Logs
 If any Error happens, you'll hear a 1 sec Beep Sound, just open both terminals to see what's wrong in case something goes wrong.

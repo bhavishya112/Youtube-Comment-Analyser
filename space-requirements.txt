@@ -1,5 +1,4 @@
 bertopic>=0.17.4
-fastapi>=0.115.0
 google-api-python-client>=2.180.0
 ipython>=8.0.0
 hdbscan>=0.8.40
@@ -13,5 +12,4 @@ requests>=2.31.0
 scikit-learn>=1.5.0
 streamlit
 umap-learn>=0.5.7
-uvicorn[standard]>=0.30.0
 wordcloud>=1.9.0
