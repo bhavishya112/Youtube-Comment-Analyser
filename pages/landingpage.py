@@ -163,6 +163,7 @@ try:
         response = requests.post(
             f"{BACKEND_URL}/analyse",
             json={"video_url": video_url},
+            timeout=30,
         )
         response.raise_for_status()
 
@@ -176,7 +177,7 @@ try:
             previous_stage = None
 
             while True:
-                r = requests.get(f"{BACKEND_URL}/status/{job_id}")
+                r = requests.get(f"{BACKEND_URL}/status/{job_id}", timeout=30)
                 r.raise_for_status()
 
                 data = r.json()
@@ -200,7 +201,8 @@ try:
                         state="complete",
                         expanded=False,
                     )
-                    result = requests.post(f"{BACKEND_URL}/result/{job_id}")
+                    result = requests.post(
+                        f"{BACKEND_URL}/result/{job_id}", timeout=30)
                     result.raise_for_status()
                     result = result.json()
                     # print(result, flush=True)
@@ -227,6 +229,13 @@ except requests.exceptions.HTTPError as E:
     )
     time.sleep(3)  # Show for 3 seconds
     placeholder.empty()
+except requests.exceptions.ConnectionError:
+    st.error(
+        "The analysis backend is unavailable. Check the Render service logs "
+        "for a backend startup error, then restart or redeploy the service."
+    )
+except requests.exceptions.Timeout:
+    st.error("The analysis backend took too long to respond. Please try again.")
 
 
 st.markdown(

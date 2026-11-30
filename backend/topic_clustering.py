@@ -15,19 +15,21 @@ logging.basicConfig(format="%(asctime)s - %(filename)s - %(message)s",
 
 
 load_dotenv(".env")
-GROQ_API_KEY = getenv("GROQ_API_KEY")
-NIM_API_KEY = getenv("NIM_API_KEY")
-
 EMB_MODEL = "nvidia/nemotron-3-embed-1b"
 
-emb_client = openai.OpenAI(
-    base_url="https://integrate.api.nvidia.com/v1",
-    api_key=NIM_API_KEY
-)
+def get_embedding_client():
+    nim_api_key = getenv("NIM_API_KEY")
+    if not nim_api_key:
+        raise RuntimeError("NIM_API_KEY is not configured")
+    return openai.OpenAI(
+        base_url=getenv("NIM_BASE_URL", "https://integrate.api.nvidia.com/v1"),
+        api_key=nim_api_key,
+    )
 
 
 def get_embeddings(docs: list[str], input_type="passage"):
-    response = emb_client.embeddings.create(
+    embedding_client = get_embedding_client()
+    response = embedding_client.embeddings.create(
         model=EMB_MODEL,
         input=docs,
         extra_body={
@@ -55,9 +57,6 @@ try:
     STOPWORDS = x
 
     # representation_model = KeyBERTInspired()
-    client = openai.OpenAI(
-        api_key=GROQ_API_KEY, base_url="https://api.groq.com/openai/v1")
-
     def cluster_comments(docs: list[str]):
         """Uses Bertopic for Clustering comments, internally piped to Local LLM for Topic Generation.
         Since Bertopic natively returns only representative words from the topic, we needed the llm pipeline
@@ -69,8 +68,15 @@ try:
                 topic_model (BERTopic) : the fitted model\\
                 topics (list(int)) : list of topics ids\\
                 probabilities (ndarray): confidence scores for each topic"""
+        groq_api_key = getenv("GROQ_API_KEY")
+        if not groq_api_key:
+            raise RuntimeError("GROQ_API_KEY is not configured")
+        topic_label_client = openai.OpenAI(
+            api_key=groq_api_key,
+            base_url="https://api.groq.com/openai/v1",
+        )
         representation_model = OpenAI(
-            client=client, model="qwen/qwen3.8-27b", chat=True)
+            client=topic_label_client, model="qwen/qwen3.8-27b", chat=True)
         # client=client, model="gemma3n:e2b", chat=True)
         hdbscan_model = HDBSCAN(
             min_cluster_size=10, metric="euclidean", prediction_data=True

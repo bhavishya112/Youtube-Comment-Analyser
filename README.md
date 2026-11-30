@@ -49,7 +49,8 @@ Service**, connect this repository and branch, choose **Docker**, and keep the
 Dockerfile path as `./Dockerfile`. Add `YOUTUBE_API_KEY`, `NIM_API_KEY`, and
 `GROQ_API_KEY` as environment variables in the Render service settings. Render
 sets `PORT` for the public Streamlit server; the Dockerfile defaults to 10000
-for local Docker runs. You can set the health check path to `/health`.
+for local Docker runs. Leave Render's default TCP health check enabled. The
+FastAPI `/health` route is internal to the container and is used by startup.
 
 Render's filesystem is ephemeral unless a paid persistent disk is attached.
 The app can re-download video data, but cached files and `backend/variables_state.pkl`
