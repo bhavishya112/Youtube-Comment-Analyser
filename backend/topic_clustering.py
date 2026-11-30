@@ -87,7 +87,11 @@ try:
             base_url="https://api.groq.com/openai/v1",
         )
         representation_model = OpenAI(
-            client=topic_label_client, model="qwen/qwen3.8-27b", chat=True)
+            client=topic_label_client,
+            model="qwen/qwen3.8-27b",
+            chat=True,
+            generator_kwargs={"max_tokens": 64},
+        )
         # client=client, model="gemma3n:e2b", chat=True)
         hdbscan_model = HDBSCAN(
             min_cluster_size=10,
