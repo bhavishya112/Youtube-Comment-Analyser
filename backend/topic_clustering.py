@@ -19,7 +19,8 @@ logging.basicConfig(format="%(asctime)s - %(filename)s - %(message)s",
 
 
 load_dotenv(PROJECT_DIR / ".env")
-EMB_MODEL = "nvidia/nemotron-3-embed-1b"
+EMB_MODEL = "nvidia/nemotron-3.5-embed-1b"
+
 
 def get_embedding_client():
     nim_api_key = getenv("NIM_API_KEY")
