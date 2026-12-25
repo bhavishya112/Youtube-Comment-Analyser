@@ -3,7 +3,7 @@ from googleapiclient.errors import HttpError
 import re
 from urllib.parse import urlparse, parse_qs
 from dotenv import load_dotenv
-import os
+from os import environ
 from googleapiclient.discovery import build
 import json
 from pandas import json_normalize
@@ -14,14 +14,9 @@ DATA_DIR = PROJECT_DIR / "data"
 
 load_dotenv(PROJECT_DIR / ".env")
 
-API_KEY = os.environ.get("YOUTUBE_API_KEY")
-
 
 def get_youtube_client():
-    api_key = os.environ.get("YOUTUBE_API_KEY")
-    if not api_key:
-        raise RuntimeError("YOUTUBE_API_KEY is not configured")
-    return build("youtube", "v3", developerKey=api_key)
+    return build("youtube", "v3", developerKey=environ["YOUTUBE_API_KEY"])
 
 
 def extract_video_id(url: str) -> str:

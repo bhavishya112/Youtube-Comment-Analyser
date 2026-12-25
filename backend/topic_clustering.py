@@ -10,6 +10,7 @@ import openai
 from bertopic.representation import OpenAI
 import logging
 import sys
+from os import environ
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = BASE_DIR.parent
@@ -23,12 +24,9 @@ EMB_MODEL = "nvidia/nemotron-3.5-embed-1b"
 
 
 def get_embedding_client():
-    nim_api_key = getenv("NIM_API_KEY")
-    if not nim_api_key:
-        raise RuntimeError("NIM_API_KEY is not configured")
     return openai.OpenAI(
-        base_url=getenv("NIM_BASE_URL", "https://integrate.api.nvidia.com/v1"),
-        api_key=nim_api_key,
+        base_url=environ["EMBED_BASE_URL"],
+        api_key=environ["EMBED_MODEL"],
     )
 
 
@@ -79,16 +77,13 @@ try:
                 f"Topic clustering requires at least 10 comments; received {document_count}."
             )
 
-        groq_api_key = getenv("GROQ_API_KEY")
-        if not groq_api_key:
-            raise RuntimeError("GROQ_API_KEY is not configured")
         topic_label_client = openai.OpenAI(
-            api_key=groq_api_key,
-            base_url="https://api.groq.com/openai/v1",
+            api_key=environ["REPR_API_KEY"],
+            base_url=environ["REPR_BASE_URL"],
         )
         representation_model = OpenAI(
             client=topic_label_client,
-            model="qwen/qwen3.8-27b",
+            model=environ["REPR_MODEL"],
             chat=True,
             generator_kwargs={"max_tokens": 64},
         )
