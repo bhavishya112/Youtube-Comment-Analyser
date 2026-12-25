@@ -25,22 +25,21 @@ def get_embedding_client(embed_cfg: dict | None = None):
     )
 
 
-def get_embeddings(docs: list[str], input_type="passage"):
+def get_embeddings(docs: list[str], input_type="passage", batch_size: int = 96):
     embed_cfg = get_role_config("EMBED")
     embedding_client = get_embedding_client(embed_cfg)
-    response = embedding_client.embeddings.create(
-        model=embed_cfg["model"],
-        input=docs,
-        extra_body={
-            "input_type": input_type,
-            "truncate": "END"
-        }
-    )
+    embeddings = []
 
-    embeddings = [
-        item.embedding
-        for item in sorted(response.data, key=lambda x: x.index)
-    ]
+    for i in range(0, len(docs), batch_size):
+        batch = docs[i:i + batch_size]
+        response = embedding_client.embeddings.create(
+            model=embed_cfg["model"],
+            input=batch,
+        )
+        embeddings.extend(
+            item.embedding
+            for item in sorted(response.data, key=lambda x: x.index)
+        )
 
     return np.asarray(embeddings, dtype=np.float32)
 
