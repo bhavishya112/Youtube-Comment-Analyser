@@ -1,6 +1,4 @@
-from os import getenv
 from pathlib import Path
-from dotenv import load_dotenv
 import numpy as np
 from sklearn.feature_extraction.text import CountVectorizer
 from umap import UMAP
@@ -10,7 +8,7 @@ import openai
 from bertopic.representation import OpenAI
 import logging
 import sys
-from os import environ
+from backend.config import get_role_config
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = BASE_DIR.parent
@@ -19,21 +17,19 @@ logging.basicConfig(format="%(asctime)s - %(filename)s - %(message)s",
                     datefmt="%d %b %H:%M", level=logging.DEBUG, stream=sys.stdout)
 
 
-load_dotenv(PROJECT_DIR / ".env")
-EMB_MODEL = "nvidia/nemotron-3.5-embed-1b"
-
-
-def get_embedding_client():
+def get_embedding_client(embed_cfg: dict | None = None):
+    cfg = embed_cfg or get_role_config("EMBED")
     return openai.OpenAI(
-        base_url=environ["EMBED_BASE_URL"],
-        api_key=environ["EMBED_MODEL"],
+        base_url=cfg["base_url"],
+        api_key=cfg["api_key"],
     )
 
 
 def get_embeddings(docs: list[str], input_type="passage"):
-    embedding_client = get_embedding_client()
+    embed_cfg = get_role_config("EMBED")
+    embedding_client = get_embedding_client(embed_cfg)
     response = embedding_client.embeddings.create(
-        model=EMB_MODEL,
+        model=embed_cfg["model"],
         input=docs,
         extra_body={
             "input_type": input_type,
@@ -77,13 +73,14 @@ try:
                 f"Topic clustering requires at least 10 comments; received {document_count}."
             )
 
+        repr_cfg = get_role_config("REPR")
         topic_label_client = openai.OpenAI(
-            api_key=environ["REPR_API_KEY"],
-            base_url=environ["REPR_BASE_URL"],
+            api_key=repr_cfg["api_key"],
+            base_url=repr_cfg["base_url"],
         )
         representation_model = OpenAI(
             client=topic_label_client,
-            model=environ["REPR_MODEL"],
+            model=repr_cfg["model"],
             chat=True,
             generator_kwargs={"max_tokens": 64},
         )

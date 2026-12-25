@@ -2,8 +2,7 @@ from pathlib import Path
 from googleapiclient.errors import HttpError
 import re
 from urllib.parse import urlparse, parse_qs
-from dotenv import load_dotenv
-from os import environ
+from backend.config import get_secret
 from googleapiclient.discovery import build
 import json
 from pandas import json_normalize
@@ -12,11 +11,9 @@ BASE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = BASE_DIR.parent
 DATA_DIR = PROJECT_DIR / "data"
 
-load_dotenv(PROJECT_DIR / ".env")
-
 
 def get_youtube_client():
-    return build("youtube", "v3", developerKey=environ["YOUTUBE_API_KEY"])
+    return build("youtube", "v3", developerKey=get_secret("YOUTUBE_API_KEY"))
 
 
 def extract_video_id(url: str) -> str:

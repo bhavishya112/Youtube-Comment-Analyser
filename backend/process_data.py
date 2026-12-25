@@ -2,7 +2,7 @@ import re
 import numpy as np
 import pandas as pd
 import json
-from os import environ
+from backend.config import get_role_config
 
 
 def build_dashboard_data(
@@ -263,9 +263,10 @@ def _get_summary(value: dict):
     """Sends the topic name, representative comment, and top 5 comments to the local LLM to categorise its emotion and summarise it\\
     Returns a dictonary {"summary": "---", "category": "----","creator_takeaway": "----" }"""
     import openai
+    summ_cfg = get_role_config("SUMM")
     client = openai.OpenAI(
-        base_url=environ["SUMM_BASE_URL"],
-        api_key=environ["SUMM_API_KEY"],
+        base_url=summ_cfg["base_url"],
+        api_key=summ_cfg["api_key"],
     )
 
     system_prompt = {"role": "system", "content": """Analyse the given youtube comment data from a youtube creator's point of view and return result in json STRICTLY like below[NOTE : ONLY ONE category is possible
@@ -280,7 +281,7 @@ def _get_summary(value: dict):
         [f"{k} : {v}" for k, v in value.items()])}
 
     response = client.chat.completions.create(
-        model="nvidia/nemotron-3.5-bolt-e4b",
+        model=summ_cfg["model"],
         messages=[system_prompt, user_prompt],
     )
     # model="gemma3n:e2b", messages=[system_prompt, user_prompt])
